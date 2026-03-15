@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+.env
+
+# Data, cache, and outputs
+cache/
+outputs/
+saved_data/
+TwiBot-22/
+
+# Jupyter Notebook
+.ipynb_checkpoints
