@@ -362,17 +362,7 @@ def generate_all_visualizations(comparison_df: pd.DataFrame,
                                  predictions: np.ndarray,
                                  history: dict,
                                  output_dir: str = 'outputs'):
-    """
-    Generate all visualization plots.
-    
-    Args:
-        comparison_df: Model comparison DataFrame
-        stance_df: Stance analysis DataFrame
-        influence_results: Dict from influence_analysis.run_influence_analysis()
-        predictions: All user predictions array
-        history: Training history dict
-        output_dir: Output directory
-    """
+
     print("\n" + "="*70)
     print("STAGE 5: VISUALIZATION")
     print("="*70)

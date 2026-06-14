@@ -157,21 +157,7 @@ def generate_tweet_embeddings(users: list,
                                model_name: str = 'all-MiniLM-L6-v2',
                                batch_size: int = 64,
                                device: str = None) -> np.ndarray:
-    """
-    Generate sentence embeddings for each user's concatenated tweets.
-
-    Uses the sentence-transformers library with the all-MiniLM-L6-v2 model.
-    Produces a 384-dimensional embedding per user.
-
-    Args:
-        users: List of user dictionaries
-        model_name: Sentence transformer model name
-        batch_size: Encoding batch size
-        device: Device string ('cuda' / 'cpu')
-
-    Returns:
-        numpy array of shape (num_users, 384)
-    """
+   
     if device is None:
         device = 'cuda' if torch.cuda.is_available() else 'cpu'
 
@@ -203,16 +189,7 @@ def generate_tweet_embeddings(users: list,
 # ──────────────────────────────────────────────────────────────────────
 
 def extract_mention_edges(users: list, id_to_idx: dict) -> list:
-    """
-    Extract mention edges from tweet texts containing @username patterns.
-    Since we only have user IDs (not screen_names), we look for @<user_id> 
-    patterns and also try to resolve mentions against the user set.
     
-    Falls back to creating mention edges from any @-pattern that matches
-    a known user ID in the dataset.
-    
-    Returns list of (source_idx, target_idx) tuples.
-    """
     mention_edges = []
     # Build a reverse lookup: gather all user IDs
     all_ids = set(id_to_idx.keys())
@@ -242,11 +219,7 @@ def extract_mention_edges(users: list, id_to_idx: dict) -> list:
 
 
 def extract_retweet_edges(users: list, id_to_idx: dict) -> list:
-    """
-    Extract retweet edges from tweets starting with 'RT @username'.
-    
-    Returns list of (source_idx, target_idx) tuples where source retweeted target.
-    """
+   
     retweet_edges = []
     all_ids = set(id_to_idx.keys())
     
@@ -281,21 +254,7 @@ def extract_retweet_edges(users: list, id_to_idx: dict) -> list:
 # ──────────────────────────────────────────────────────────────────────
 
 def process_dataset(data_dir: str, device: str = None) -> dict:
-    """
-    Full dataset processing pipeline.
-
-    Args:
-        data_dir: Path to directory containing train.json, dev.json, test.json
-        device: Torch device string
-
-    Returns:
-        Dictionary with all processed data:
-            - train_users, val_users, test_users: raw user lists
-            - train_df, val_df, test_df: feature DataFrames
-            - train_feats, val_feats, test_feats: normalized feature arrays
-            - train_embeds, val_embeds, test_embeds: tweet embeddings
-            - scaler: fitted StandardScaler
-    """
+    
     import os
 
     print("\n" + "="*70)

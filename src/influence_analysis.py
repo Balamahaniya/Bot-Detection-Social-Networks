@@ -1,10 +1,4 @@
-"""
-Influence & Network Analysis Module.
 
-Converts PyG graph to NetworkX for topology analysis.
-Computes centrality metrics, Louvain community detection,
-and echo chamber analysis for detected bot accounts.
-"""
 
 import os
 import numpy as np
@@ -18,20 +12,7 @@ from collections import Counter
 # ──────────────────────────────────────────────────────────────────────
 
 def pyg_to_networkx(data, all_users: list) -> nx.DiGraph:
-    """
-    Convert PyG HeteroData user-user edges to a NetworkX DiGraph.
     
-    Node attributes:
-        - label: 0 (human) or 1 (bot) — ground truth
-        - user_id: original user ID string
-    
-    Args:
-        data: PyG HeteroData graph
-        all_users: List of user dictionaries
-    
-    Returns:
-        NetworkX DiGraph
-    """
     G = nx.DiGraph()
     
     num_users = data['user'].num_nodes
@@ -66,22 +47,7 @@ def pyg_to_networkx(data, all_users: list) -> nx.DiGraph:
 # ──────────────────────────────────────────────────────────────────────
 
 def compute_centrality_metrics(G: nx.DiGraph, bot_indices: np.ndarray) -> pd.DataFrame:
-    """
-    Compute network centrality metrics for detected bot nodes.
-    
-    Metrics:
-        - degree_centrality
-        - betweenness_centrality (sampled for performance)
-        - in_degree
-        - out_degree
-    
-    Args:
-        G: NetworkX DiGraph
-        bot_indices: Array of node indices predicted as bots
-    
-    Returns:
-        DataFrame with centrality metrics per bot
-    """
+   
     print("\n  Computing centrality metrics...")
     
     # Degree centrality (fast)
@@ -123,14 +89,7 @@ def compute_centrality_metrics(G: nx.DiGraph, bot_indices: np.ndarray) -> pd.Dat
 # ──────────────────────────────────────────────────────────────────────
 
 def detect_communities(G: nx.DiGraph) -> dict:
-    """
-    Perform Louvain community detection on the graph.
-    
-    Converts to undirected for Louvain algorithm compatibility.
-    
-    Returns:
-        Dictionary mapping node_index → community_id
-    """
+
     print("\n  Running Louvain community detection...")
     
     # Convert to undirected for community detection
@@ -174,23 +133,7 @@ def detect_communities(G: nx.DiGraph) -> dict:
 def detect_echo_chambers(G: nx.DiGraph, node_to_community: dict,
                           bot_indices: np.ndarray,
                           stance_df: pd.DataFrame = None) -> pd.DataFrame:
-    """
-    Analyze echo chambers by examining stance distribution within
-    communities that contain bot accounts.
     
-    An echo chamber is defined as a community where:
-        - Contains bot accounts
-        - Has dominant stance > 60% (low diversity)
-    
-    Args:
-        G: NetworkX DiGraph
-        node_to_community: Node → community mapping
-        bot_indices: Predicted bot node indices
-        stance_df: Stance analysis results DataFrame
-    
-    Returns:
-        DataFrame with community-level echo chamber analysis
-    """
     print("\n  Detecting echo chambers...")
     
     bot_set = set(int(i) for i in bot_indices)
@@ -263,19 +206,7 @@ def detect_echo_chambers(G: nx.DiGraph, node_to_community: dict,
 def run_influence_analysis(data, all_users: list, predictions: np.ndarray,
                             stance_df: pd.DataFrame = None,
                             output_dir: str = 'outputs') -> dict:
-    """
-    Full influence analysis pipeline.
-    
-    Args:
-        data: PyG HeteroData graph
-        all_users: List of user dictionaries
-        predictions: Bot predictions (0/1) for all users
-        stance_df: Stance results DataFrame (optional)
-        output_dir: Where to save outputs
-    
-    Returns:
-        Dictionary with analysis results
-    """
+   
     print("\n" + "="*70)
     print("STAGE 4: INFLUENCE & NETWORK ANALYSIS")
     print("="*70)

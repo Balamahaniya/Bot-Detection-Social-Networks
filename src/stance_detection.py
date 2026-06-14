@@ -89,21 +89,7 @@ def analyze_bot_stances(all_users: list, predictions: np.ndarray,
                          device: str = 'cpu',
                          model_name: str = 'cardiffnlp/twitter-roberta-base-sentiment-latest',
                          max_tweets: int = 50) -> pd.DataFrame:
-    """
-    Run stance detection on tweets from predicted bot users.
     
-    Args:
-        all_users: List of all user dictionaries (train + val + test)
-        predictions: Array of predictions (0=human, 1=bot) for all users
-        device: Torch device
-        model_name: HuggingFace model name
-        max_tweets: Max tweets per user to analyze
-    
-    Returns:
-        DataFrame with columns:
-            user_id, tweet_count, positive_ratio, negative_ratio,
-            neutral_ratio, dominant_stance
-    """
     print("\n" + "="*70)
     print("STAGE 3: STANCE DETECTION")
     print("="*70)

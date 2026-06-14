@@ -1,9 +1,4 @@
-"""
-Training & Evaluation Module for Bot Detection Models.
 
-Provides training loops, evaluation metrics, and baseline comparisons
-for BotRGCN, GCN, Random Forest, and SVM models.
-"""
 
 import os
 import time
@@ -23,12 +18,7 @@ from .botrgcn_model import BotRGCN, GCNBaseline
 # ──────────────────────────────────────────────────────────────────────
 
 def compute_metrics(y_true, y_pred) -> dict:
-    """
-    Compute classification metrics.
-    
-    Returns:
-        Dictionary with accuracy, precision, recall, f1
-    """
+   
     return {
         'accuracy': accuracy_score(y_true, y_pred),
         'precision': precision_score(y_true, y_pred, average='binary', zero_division=0),
@@ -42,23 +32,7 @@ def compute_metrics(y_true, y_pred) -> dict:
 # ──────────────────────────────────────────────────────────────────────
 
 def prepare_rgcn_edges(data, add_self_loops: bool = True) -> tuple:
-    """
-    Merge all user-user edge types into a single edge_index + edge_type tensor
-    for the RGCN model.  Adds reverse edges (bidirectional) and self-loops.
     
-    Relation mapping:
-        0 = follows
-        1 = mentions
-        2 = retweets
-        3 = follows_reverse (A←B if A→B exists)
-        4 = self-loop
-    
-    By adding reverse edges, nodes receive messages from both directions,
-    which is critical when graph edges are sparse (<17K one-directional follows).
-    
-    Returns:
-        (edge_index, edge_type, num_relations) tuple
-    """
     relation_map = {
         ('user', 'follows', 'user'): 0,
         ('user', 'mentions', 'user'): 1,
@@ -104,12 +78,7 @@ def prepare_rgcn_edges(data, add_self_loops: bool = True) -> tuple:
 
 
 def prepare_homogeneous_edges(data) -> torch.Tensor:
-    """
-    Merge all user-user edges into a single homogeneous edge_index for GCN.
-    
-    Returns:
-        edge_index tensor [2, num_edges]
-    """
+   
     all_edges = []
     
     for et in data.edge_types:
@@ -132,26 +101,7 @@ def prepare_homogeneous_edges(data) -> torch.Tensor:
 
 def train_botrgcn(data, device: str = 'cpu', epochs: int = 300,
                   lr: float = 3e-3, weight_decay: float = 5e-4) -> tuple:
-    """
-    Train the hybrid BotRGCN model (MLP + RGCN branches with gated fusion).
     
-    Improvements over vanilla RGCN:
-      - Reverse edges (bidirectional message passing)
-      - Self-loops (separate relation type)
-      - Feature noise augmentation during training
-      - Cosine annealing LR with warm restarts
-      - Gradient clipping + patient early stopping
-    
-    Args:
-        data: HeteroData graph
-        device: torch device
-        epochs: Number of training epochs
-        lr: Learning rate
-        weight_decay: L2 regularization
-    
-    Returns:
-        (model, history_dict, test_metrics)
-    """
     print("\n" + "="*70)
     print("STAGE 2: BOTRGCN TRAINING (Hybrid MLP+RGCN)")
     print("="*70)
@@ -222,14 +172,14 @@ def train_botrgcn(data, device: str = 'cpu', epochs: int = 300,
         model.train()
         optimizer.zero_grad()
         
-        # Add small Gaussian noise to features during training for regularization
+       
         x_noisy = x + torch.randn_like(x) * noise_std
         
         out = model(x_noisy, edge_index, edge_type)
         loss = criterion(out[train_mask], y[train_mask])
         loss.backward()
         
-        # Gradient clipping
+       
         torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
         
         optimizer.step()
@@ -306,7 +256,7 @@ def train_botrgcn(data, device: str = 'cpu', epochs: int = 300,
 
 def train_gcn_baseline(data, device: str = 'cpu', epochs: int = 100,
                        lr: float = 1e-3, weight_decay: float = 5e-4) -> dict:
-    """Train GCN baseline model and return test metrics."""
+  
     print("\n  Training GCN Baseline...")
     
     x = data['user'].x.to(device)
@@ -370,7 +320,7 @@ def train_gcn_baseline(data, device: str = 'cpu', epochs: int = 100,
 # ──────────────────────────────────────────────────────────────────────
 
 def train_rf_baseline(data) -> dict:
-    """Train Random Forest baseline using user features only."""
+    
     print("\n  Training Random Forest Baseline...")
     
     x = data['user'].x.numpy()
@@ -395,7 +345,6 @@ def train_rf_baseline(data) -> dict:
 
 
 def train_svm_baseline(data) -> dict:
-    """Train SVM baseline using user features only."""
     print("\n  Training SVM Baseline...")
     
     x = data['user'].x.numpy()
@@ -426,12 +375,7 @@ def train_svm_baseline(data) -> dict:
 
 def run_all_models(data, device: str = 'cpu', epochs: int = 100,
                    output_dir: str = 'outputs') -> tuple:
-    """
-    Train all models and produce a comparison table.
     
-    Returns:
-        (botrgcn_model, comparison_df, botrgcn_predictions)
-    """
     results = {}
     
     # 1. BotRGCN
@@ -440,19 +384,18 @@ def run_all_models(data, device: str = 'cpu', epochs: int = 100,
     )
     results['BotRGCN'] = botrgcn_metrics
     
-    # 2. GCN Baseline
+    
     gcn_metrics = train_gcn_baseline(data, device=device, epochs=epochs)
     results['GCN'] = gcn_metrics
     
-    # 3. Random Forest
+   
     rf_metrics = train_rf_baseline(data)
     results['Random Forest'] = rf_metrics
     
-    # 4. SVM
+ 
     svm_metrics = train_svm_baseline(data)
     results['SVM'] = svm_metrics
-    
-    # Build comparison table
+  
     comparison = pd.DataFrame(results).T
     comparison.index.name = 'Model'
     comparison = comparison[['accuracy', 'precision', 'recall', 'f1']]

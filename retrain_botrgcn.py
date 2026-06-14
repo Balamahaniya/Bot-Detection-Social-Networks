@@ -1,12 +1,4 @@
-"""
-Enhance user features in the cached graph, then retrain BotRGCN.
 
-Key improvements:
-  1. 24 engineered profile features (up from 6) — ratios, binary flags, text stats
-  2. Train on train+val combined (standard for academic papers), evaluate on test
-  3. Hybrid MLP+RGCN architecture with gated fusion
-  4. Reverse edges + self-loops for better message passing
-"""
 import os
 
 os.environ['TF_USE_LEGACY_KERAS'] = '1'
@@ -238,6 +230,31 @@ with open(os.path.join(PKL_DIR, 'comparison_results.pkl'), 'wb') as f:
 with open(os.path.join(PKL_DIR, 'training_history.pkl'), 'wb') as f:
     pickle.dump(history, f)
 torch.save(model.state_dict(), os.path.join(PKL_DIR, 'botrgcn_best.pt'))
+
+# Export training history to CSV for dashboard
+pd.DataFrame(history).to_csv(os.path.join(OUTPUT_DIR, 'training_history.csv'), index=False)
+
+# Export KPI summary to CSV for dashboard
+best_model_name = comparison['F1'].idxmax()
+best_f1_score = comparison['F1'].max() * 100
+n_edges = edge_index.shape[1]
+n_features = x.shape[1]
+train_val_size = combined_train_mask.sum().item() + new_val_mask.sum().item()
+test_size = data['user'].test_mask.sum().item()
+
+summary_rows = [
+    f"total_users,{len(all_predictions)}",
+    f"detected_bots,{n_bots}",
+    f"bot_percentage,{100*n_bots/len(all_predictions):.1f}",
+    f"best_f1,{best_f1_score:.2f}",
+    f"best_model,{best_model_name}",
+    f"total_edges,{n_edges}",
+    f"features_dim,{n_features}",
+    f"train_val_size,{train_val_size}",
+    f"test_size,{test_size}"
+]
+with open(os.path.join(OUTPUT_DIR, 'dashboard_summary.csv'), 'w', encoding='utf-8') as f:
+    f.write("metric,value\n" + "\n".join(summary_rows) + "\n")
 
 # Regenerate visualizations
 print("\nRegenerating visualizations...")

@@ -1,12 +1,4 @@
-"""
-Heterogeneous Graph Construction Module for TwiBot-22 Pipeline.
 
-Builds a PyTorch Geometric HeteroData graph with:
-    Node types: user, tweet
-    Edge types: follows, retweets, mentions, posts
-    
-Train / validation / test masks are assigned to user nodes.
-"""
 
 import os
 import re
@@ -20,12 +12,7 @@ from torch_geometric.data import HeteroData
 # ──────────────────────────────────────────────────────────────────────
 
 def build_user_id_map(train_users, val_users, test_users) -> dict:
-    """
-    Create a unified mapping from user ID string → contiguous integer index.
-    
-    All users across splits are assigned indices in order:
-        train[0..N_train-1], val[N_train..N_train+N_val-1], test[...]
-    """
+ 
     id_to_idx = {}
     for user in train_users + val_users + test_users:
         uid = str(user['ID']).strip()
@@ -41,11 +28,7 @@ def build_user_id_map(train_users, val_users, test_users) -> dict:
 # ──────────────────────────────────────────────────────────────────────
 
 def build_follow_edges(all_users: list, id_to_idx: dict) -> torch.Tensor:
-    """
-    Build (user, follows, user) edges from neighbor 'following' lists.
     
-    Edge: user_A --follows--> user_B means A follows B.
-    """
     src, dst = [], []
     for user in all_users:
         uid = str(user['ID']).strip()
@@ -72,10 +55,7 @@ def build_follow_edges(all_users: list, id_to_idx: dict) -> torch.Tensor:
 
 
 def build_follower_edges(all_users: list, id_to_idx: dict) -> torch.Tensor:
-    """
-    Build reverse follow edges from 'follower' lists.
-    These are treated as additional follow edges (B follows A).
-    """
+    
     src, dst = [], []
     for user in all_users:
         uid = str(user['ID']).strip()
@@ -101,9 +81,7 @@ def build_follower_edges(all_users: list, id_to_idx: dict) -> torch.Tensor:
 
 
 def build_mention_edges(all_users: list, id_to_idx: dict) -> torch.Tensor:
-    """
-    Extract (user, mentions, user) edges from tweet text @-mention patterns.
-    """
+    
     src, dst = [], []
     all_ids = set(id_to_idx.keys())
     
@@ -137,9 +115,7 @@ def build_mention_edges(all_users: list, id_to_idx: dict) -> torch.Tensor:
 
 
 def build_retweet_edges(all_users: list, id_to_idx: dict) -> torch.Tensor:
-    """
-    Extract (user, retweets, user) edges from tweets starting with 'RT @'.
-    """
+   
     src, dst = [], []
     all_ids = set(id_to_idx.keys())
     
@@ -175,12 +151,7 @@ def build_retweet_edges(all_users: list, id_to_idx: dict) -> torch.Tensor:
 
 
 def build_post_edges(all_users: list, id_to_idx: dict) -> tuple:
-    """
-    Build (user, posts, tweet) edges and collect tweet embeddings.
     
-    Each user's tweets are represented as separate tweet nodes.
-    Returns edge_index and the starting tweet index for mapping.
-    """
     src, dst = [], []
     tweet_idx = 0
     
@@ -215,13 +186,7 @@ def generate_tweet_node_features(all_users: list,
                                   user_embeddings: np.ndarray,
                                   id_to_idx: dict,
                                   max_tweets_per_user: int = 5) -> torch.Tensor:
-    """
-    Generate tweet node features by reusing the per-user tweet embeddings.
-    
-    Each tweet node inherits its parent user's aggregated tweet embedding.
-    This avoids re-encoding 200K+ individual tweets which would take hours
-    on CPU. The user embeddings already capture the semantic content.
-    """
+   
     all_tweet_features = []
     
     for i, user in enumerate(all_users):

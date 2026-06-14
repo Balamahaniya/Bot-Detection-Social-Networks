@@ -200,6 +200,41 @@ def main():
             count = (stance_df['dominant_stance'] == stance).sum()
             print(f"    {stance}: {count} ({count/len(stance_df)*100:.1f}%)")
 
+    # ── Export Dashboard Data ──
+    print("\n  Exporting dashboard data...")
+    if history:
+        import pandas as pd
+        pd.DataFrame(history).to_csv(os.path.join(OUTPUT_DIR, 'training_history.csv'), index=False)
+    
+    best_model_name = comparison_df['f1'].idxmax()
+    best_f1_score = comparison_df['f1'].max() * 100
+    n_edges = data.edge_index.shape[1] if hasattr(data, 'edge_index') else sum(len(e) for e in data.edge_stores)
+    n_features = data['user'].x.shape[1]
+    
+    # Calculate mask sizes safely
+    if hasattr(data['user'], 'train_mask'):
+        train_val_size = data['user'].train_mask.sum().item()
+        if hasattr(data['user'], 'val_mask'):
+            train_val_size += data['user'].val_mask.sum().item()
+        test_size = data['user'].test_mask.sum().item()
+    else:
+        train_val_size = int(len(predictions) * 0.9)
+        test_size = len(predictions) - train_val_size
+
+    summary_rows = [
+        f"total_users,{len(predictions)}",
+        f"detected_bots,{bot_count}",
+        f"bot_percentage,{bot_count/len(predictions)*100:.1f}",
+        f"best_f1,{best_f1_score:.2f}",
+        f"best_model,{best_model_name}",
+        f"total_edges,{n_edges}",
+        f"features_dim,{n_features}",
+        f"train_val_size,{train_val_size}",
+        f"test_size,{test_size}"
+    ]
+    with open(os.path.join(OUTPUT_DIR, 'dashboard_summary.csv'), 'w', encoding='utf-8') as f:
+        f.write("metric,value\n" + "\n".join(summary_rows) + "\n")
+
 
 if __name__ == '__main__':
     main()
